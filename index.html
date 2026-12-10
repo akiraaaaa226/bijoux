@@ -698,7 +698,7 @@
     </div>
     <div class="hero-visual">
       <div class="blob">
-        <img src="https://images.unsplash.com/photo-1611085583191-a3b181a88401?q=80&w=900&auto=format&fit=crop" alt="Accessoires et bijoux girly présentés avec soin">
+        <img id="heroImg" alt="Collection de bijoux Lil'Charme" onerror="this.onerror=null;this.src=FALLBACK_IMG">
       </div>
       <div class="floaty f1"><div class="swatch" style="background:var(--rose)"></div><div><b>Best-seller</b>Collier Étoile</div></div>
       <div class="floaty f2"><div class="swatch" style="background:var(--gold)"></div><div><b>-20%</b>Ce week-end</div></div>
@@ -972,7 +972,7 @@
           <div id="editorPanel" class="editor-panel" style="display:none;">
             <h4 id="editorTitle">Ajouter un produit</h4>
             <div class="editor-preview">
-              <img id="editorPreviewImg" src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=200&auto=format&fit=crop" alt="">
+              <img id="editorPreviewImg" alt="">
               <div class="editor-preview-info">
                 <b id="editorPreviewName">Nouveau produit</b>
                 <span id="editorPreviewCat">Catégorie</span> · <span id="editorPreviewPrice">0 DA</span>
@@ -1013,7 +1013,7 @@
                 </div>
                 <div class="field full">
                   <label for="pf_img">URL de l'image *</label>
-                  <input id="pf_img" type="url" placeholder="https://…" required>
+                  <input id="pf_img" type="text" placeholder="nom-du-fichier.jpg ou https://…" required>
                 </div>
               </div>
               <div class="modal-actions" style="margin-top:18px;">
@@ -1089,7 +1089,7 @@
 
           <div class="settings-group danger-zone">
             <h4>Zone sensible</h4>
-            <p class="hint">Réinitialise le catalogue aux 12 produits d'origine. Cette action est irréversible. Les commandes ne sont pas affectées.</p>
+            <p class="hint">Réinitialise le catalogue aux 18 produits d'origine. Cette action est irréversible. Les commandes ne sont pas affectées.</p>
             <button class="btn btn-danger btn-sm" id="resetData">Réinitialiser le catalogue</button>
           </div>
         </div>
@@ -1106,6 +1106,25 @@
    Lil'Charme — Application
    State centralisé + persistance localStorage / sessionStorage
    ========================================================================= */
+
+/* ---------- Illustrations produits (sans personnes) ---------- */
+function art(type, c1, c2){
+  const g = "#C9A15A", w = "#FFFFFF";
+  const earring = x => `<path d="M${x} 110 v50" stroke="${g}" stroke-width="5" stroke-linecap="round"/><circle cx="${x}" cy="190" r="26" fill="${w}" stroke="${g}" stroke-width="5"/><circle cx="${x}" cy="260" r="15" fill="${g}"/>`;
+  const S = {
+    necklace: `<path d="M95 130 Q200 400 305 130" fill="none" stroke="${g}" stroke-width="5" stroke-linecap="round"/><polygon points="200,275 209,296 232,298 215,313 220,335 200,323 180,335 185,313 168,298 191,296" fill="${g}"/>`,
+    earrings: earring(140) + earring(260),
+    bracelet: `<ellipse cx="200" cy="250" rx="110" ry="70" fill="none" stroke="${g}" stroke-width="10"/><circle cx="200" cy="320" r="16" fill="${w}" stroke="${g}" stroke-width="5"/><circle cx="125" cy="295" r="8" fill="${g}"/><circle cx="275" cy="295" r="8" fill="${g}"/>`,
+    clip: `<ellipse cx="150" cy="230" rx="62" ry="40" transform="rotate(-25 150 230)" fill="${g}"/><ellipse cx="250" cy="230" rx="62" ry="40" transform="rotate(25 250 230)" fill="${g}"/><ellipse cx="200" cy="255" rx="12" ry="48" fill="${w}"/>`,
+    bag: `<path d="M140 200 Q140 120 200 120 Q260 120 260 200" fill="none" stroke="${g}" stroke-width="8"/><rect x="110" y="195" width="180" height="140" rx="26" fill="${g}"/><path d="M110 245 Q200 290 290 245" fill="none" stroke="${w}" stroke-width="4"/><circle cx="200" cy="275" r="10" fill="${w}"/>`,
+    ring: `<circle cx="200" cy="280" r="70" fill="none" stroke="${g}" stroke-width="14"/><polygon points="200,150 232,188 200,232 168,188" fill="${w}" stroke="${g}" stroke-width="5"/>`,
+    headband: `<path d="M90 320 Q200 100 310 320" fill="none" stroke="${g}" stroke-width="26" stroke-linecap="round"/>`
+  };
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="400" height="500" fill="url(#a)"/>${S[type]}</svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+const HERO_IMG = "necklace.jpg"; // change ici la grande image du haut de page
+const FALLBACK_IMG = art("necklace", "#FBF3EE", "#EFC7CC");
 
 /* ---------- 0. Détection des capacités techniques ---------- */
 const CAPS = (() => {
@@ -1142,18 +1161,24 @@ const store = {
 
 /* ---------- 1. Données par défaut ---------- */
 const DEFAULT_PRODUCTS = [
-  {id:1,name:"Collier Étoile Filante",cat:"Colliers",price:2400,old:3000,img:"https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=700&auto=format&fit=crop",tag:"-20%",rating:4.9,stock:12},
-  {id:2,name:"Boucles Perle Lune",cat:"Boucles d'oreilles",price:1800,old:null,img:"https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?q=80&w=700&auto=format&fit=crop",tag:"Nouveau",rating:4.8,stock:8},
-  {id:3,name:"Bracelet Fil d'Or",cat:"Bracelets",price:1500,old:null,img:"https://images.unsplash.com/photo-1611591437281-460bfbe1220a?q=80&w=700&auto=format&fit=crop",tag:null,rating:4.7,stock:20},
-  {id:4,name:"Pince Papillon Nacrée",cat:"Cheveux",price:900,old:1200,img:"https://images.unsplash.com/photo-1620656798579-1984d9e87df7?q=80&w=700&auto=format&fit=crop",tag:"-25%",rating:4.9,stock:15},
-  {id:5,name:"Sac Mini Rosette",cat:"Sacs",price:4200,old:null,img:"https://images.unsplash.com/photo-1590874103328-eac38a683ce7?q=80&w=700&auto=format&fit=crop",tag:"Nouveau",rating:5.0,stock:5},
-  {id:6,name:"Bague Coeur Doré",cat:"Bagues",price:1300,old:null,img:"https://images.unsplash.com/photo-1603561596112-0a132b757442?q=80&w=700&auto=format&fit=crop",tag:null,rating:4.6,stock:18},
-  {id:7,name:"Collier Duo Perles",cat:"Colliers",price:2100,old:null,img:"https://images.unsplash.com/photo-1573408301185-9146fe634ad0?q=80&w=700&auto=format&fit=crop",tag:null,rating:4.8,stock:9},
-  {id:8,name:"Serre-tête Satin Blush",cat:"Cheveux",price:1100,old:null,img:"https://images.unsplash.com/photo-1621607511433-d0c8378b0d9d?q=80&w=700&auto=format&fit=crop",tag:"Nouveau",rating:4.7,stock:14},
-  {id:9,name:"Boucles Créoles Fines",cat:"Boucles d'oreilles",price:1600,old:1900,img:"https://images.unsplash.com/photo-1630019852942-f89202989a59?q=80&w=700&auto=format&fit=crop",tag:"-15%",rating:4.9,stock:11},
-  {id:10,name:"Bracelet Chaîne Fine",cat:"Bracelets",price:1400,old:null,img:"https://images.unsplash.com/photo-1611652022419-a9419f74343d?q=80&w=700&auto=format&fit=crop",tag:null,rating:4.5,stock:16},
-  {id:11,name:"Sac Bandoulière Coquillage",cat:"Sacs",price:3800,old:null,img:"https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=700&auto=format&fit=crop",tag:null,rating:4.8,stock:6},
-  {id:12,name:"Bague Trio Empilable",cat:"Bagues",price:1700,old:null,img:"https://images.unsplash.com/photo-1596944924616-7b38e7cfac36?q=80&w=700&auto=format&fit=crop",tag:"Nouveau",rating:4.9,stock:7},
+  {id:1,name:"Collier Étoile Filante",cat:"Colliers",price:2400,old:3000,img:"necklace.jpg",tag:"-20%",rating:4.9,stock:12},
+  {id:2,name:"Boucles Perle Lune",cat:"Boucles d'oreilles",price:1800,old:null,img:"boucle%20blanc.jpg",tag:"Nouveau",rating:4.8,stock:8},
+  {id:3,name:"Bracelet Fil d'Or",cat:"Bracelets",price:1500,old:null,img:"bracelets.jpg",tag:null,rating:4.7,stock:20},
+  {id:4,name:"Pince Papillon Nacrée",cat:"Cheveux",price:900,old:1200,img:"tassel%20hair%20butterfly.jpg",tag:"-25%",rating:4.9,stock:15},
+  {id:5,name:"Sac Mini Rosette",cat:"Sacs",price:4200,old:null,img:"sac%20pink%20mini.jpg",tag:"Nouveau",rating:5.0,stock:5},
+  {id:6,name:"Bague Coeur Doré",cat:"Bagues",price:1300,old:null,img:art("ring","#FBF3EE","#EFC7CC"),tag:null,rating:4.6,stock:18},
+  {id:7,name:"Collier Duo Perles",cat:"Colliers",price:2100,old:null,img:"wedding%20necklace.jpg",tag:null,rating:4.8,stock:9},
+  {id:8,name:"Serre-tête Satin Blush",cat:"Cheveux",price:1100,old:null,img:"satin%20surtete.jpg",tag:"Nouveau",rating:4.7,stock:14},
+  {id:9,name:"Boucles Créoles Fines",cat:"Boucles d'oreilles",price:1600,old:1900,img:"boucle%20blancc.jpg",tag:"-15%",rating:4.9,stock:11},
+  {id:10,name:"Bracelet Chaîne Fine",cat:"Bracelets",price:1400,old:null,img:"pack%20bracelets.jpg",tag:null,rating:4.5,stock:16},
+  {id:11,name:"Sac Bandoulière Coquillage",cat:"Sacs",price:3800,old:null,img:"coquiage%20sac.jpg",tag:null,rating:4.8,stock:6},
+  {id:12,name:"Bague Trio Empilable",cat:"Bagues",price:1700,old:null,img:art("ring","#F4E8E0","#EFC7CC"),tag:"Nouveau",rating:4.9,stock:7},
+  {id:13,name:"Lunettes Élégantes",cat:"Lunettes",price:2600,old:null,img:"lunette%20elegante.jpg",tag:"Nouveau",rating:4.8,stock:10},
+  {id:14,name:"Lunettes Marron",cat:"Lunettes",price:2400,old:null,img:"lunette%20marron.jpg",tag:null,rating:4.7,stock:10},
+  {id:15,name:"Pack Montre",cat:"Montres",price:3500,old:null,img:"pack%20montre.jpg",tag:"Nouveau",rating:4.8,stock:8},
+  {id:16,name:"Sac Mini Chic",cat:"Sacs",price:3600,old:null,img:"sac%20mini.jpg",tag:"Nouveau",rating:4.8,stock:6},
+  {id:17,name:"Sac Cœur",cat:"Sacs",price:3900,old:null,img:"coeur%20bag.jpg",tag:null,rating:4.8,stock:6},
+  {id:18,name:"Chouchou Tiara",cat:"Cheveux",price:700,old:null,img:"SCRUNCHIE%20TIARAS.jpg",tag:"Nouveau",rating:4.7,stock:20},
 ];
 
 const DEFAULT_SETTINGS = { shipping: 500, freeThreshold: 5000 };
@@ -1162,7 +1187,7 @@ const ADMIN_PASSWORD = "lilcharme2026";
 const WILAYAS = ["Adrar","Chlef","Laghouat","Oum El Bouaghi","Batna","Béjaïa","Biskra","Béchar","Blida","Bouira","Tamanrasset","Tébessa","Tlemcen","Tiaret","Tizi Ouzou","Alger","Djelfa","Jijel","Sétif","Saïda","Skikda","Sidi Bel Abbès","Annaba","Guelma","Constantine","Médéa","Mostaganem","M'Sila","Mascara","Ouargla","Oran","El Bayadh","Illizi","Bordj Bou Arréridj","Boumerdès","El Tarf","Tindouf","Tissemsilt","El Oued","Khenchela","Souk Ahras","Tipaza","Mila","Aïn Defla","Naâma","Aïn Témouchent","Ghardaïa","Relizane","Timimoun","Bordj Badji Mokhtar","Ouled Djellal","Béni Abbès","In Salah","In Guezzam","Touggourt","Djanet","El M'Ghair","El Meniaa"];
 
 /* ---------- 2. State ---------- */
-let products = store.get("__lc_products", null) || [...DEFAULT_PRODUCTS];
+let products = store.get("__lc_products_v2", null) || [...DEFAULT_PRODUCTS];
 let settings = store.get("__lc_settings", null) || {...DEFAULT_SETTINGS};
 let orders   = store.get("__lc_orders", []);
 let cart = JSON.parse(sessionStorage.getItem("__cart_mem") || "null") || [];
@@ -1180,7 +1205,7 @@ let adminAuthed = sessionStorage.getItem("__lc_admin") === "1";
 
 /* ---------- 3. Helpers ---------- */
 function fmt(n){ return Number(n).toLocaleString("fr-FR") + " DA"; }
-function saveProducts(){ store.set("__lc_products", products); }
+function saveProducts(){ store.set("__lc_products_v2", products); }
 function saveSettings(){ store.set("__lc_settings", settings); }
 function saveOrders(){ store.set("__lc_orders", orders); }
 
@@ -1293,7 +1318,7 @@ function renderGrid(){
       <div class="card">
         <div class="card-media">
           ${tagLabel ? `<span class="card-tag ${tagClass}">${tagLabel}</span>` : ""}
-          <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=700&auto=format&fit=crop'">
+          <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src=FALLBACK_IMG">
           <button class="quick-add" data-add="${p.id}" aria-label="Ajouter au panier" ${out ? "disabled" : ""}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
           </button>
@@ -1787,7 +1812,7 @@ function renderAdminList(){
     const stockLabel = stock === null ? "Stock : —" : (stock <= 0 ? "Épuisé" : `Stock : ${stock}`);
     return `
     <div class="admin-item">
-      <img src="${p.img}" alt="${p.name}" onerror="this.src='https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=200&auto=format&fit=crop'">
+      <img src="${p.img}" alt="${p.name}" onerror="this.onerror=null;this.src=FALLBACK_IMG">
       <div class="ai-info">
         <div class="ai-name">${p.name}</div>
         <div class="ai-meta">
@@ -1841,8 +1866,7 @@ const preview = {
 };
 
 function updatePreview(){
-  preview.img.src = pf.img.value.trim() ||
-    "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?q=80&w=200&auto=format&fit=crop";
+  preview.img.src = pf.img.value.trim() || FALLBACK_IMG;
   preview.name.textContent = pf.name.value.trim() || "Nouveau produit";
   preview.cat.textContent = pf.cat.value.trim() || "Catégorie";
   preview.price.textContent = pf.price.value ? fmt(Number(pf.price.value)) : "0 DA";
@@ -2179,7 +2203,7 @@ document.getElementById("importFile").addEventListener("change", e => {
 });
 
 document.getElementById("resetData").addEventListener("click", () => {
-  if (!confirm("Réinitialiser le catalogue aux 12 produits d'origine ? Cette action est irréversible.")) return;
+  if (!confirm("Réinitialiser le catalogue aux 18 produits d'origine ? Cette action est irréversible.")) return;
   products = [...DEFAULT_PRODUCTS];
   settings = { ...DEFAULT_SETTINGS };
   saveProducts();
@@ -2207,6 +2231,8 @@ function init(){
   if (!CAPS.localStorage) {
     console.warn("localStorage indisponible — les modifications admin ne persisteront pas.");
   }
+  document.getElementById("heroImg").src = HERO_IMG;
+  preview.img.src = FALLBACK_IMG;
   refreshCatalog();
   renderCart();
   updateOrdersBadge();
